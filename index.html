@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEMP &mdash; Hospital Equipment Maintenance Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 24" width="34" height="20">
+          <polyline points="0,12 8,12 11,4 15,20 19,8 22,12 40,12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <strong>HEMP</strong>
+        <span>Equipment Maintenance Portal</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <button class="nav-item is-active" data-view="dashboard">
+        <svg viewBox="0 0 24 24"><path d="M3 13h4v8H3v-8Zm7-9h4v17h-4V4Zm7 5h4v12h-4V9Z"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="equipment">
+        <svg viewBox="0 0 24 24"><path d="M4 4h16v6H4V4Zm0 10h7v6H4v-6Zm9 0h7v6h-7v-6Z"/></svg>
+        Equipment Registry
+      </button>
+      <button class="nav-item" data-view="pm">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2Zm1 5h-2v6l5 3 1-1.7-4-2.3V7Z"/></svg>
+        PM Schedule
+      </button>
+      <button class="nav-item" data-view="complaints">
+        <svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm0 6 6.5 11h-13L12 8Zm-1 3v4h2v-4h-2Zm0 5v2h2v-2h-2Z"/></svg>
+        Complaints &amp; Repairs
+      </button>
+      <button class="nav-item" data-view="reports">
+        <svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6V2Zm8 1.5V8h4.5L14 3.5ZM8 12h8v2H8v-2Zm0 4h8v2H8v-2Zm0-8h4v2H8V8Z"/></svg>
+        Service Reports
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="btn btn-ghost btn-sm" id="seedBtn">Reset demo data</button>
+      <span class="hint">Data is stored only on this device.</span>
+    </div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main">
+
+    <header class="topbar">
+      <button class="icon-btn nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z"/></svg>
+      </button>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" class="search-ico"><path d="M10 2a8 8 0 1 0 4.9 14.32l5.39 5.38 1.42-1.41-5.38-5.39A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search equipment by name, ID, serial number, department&hellip;">
+      </div>
+      <div class="topbar-date" id="todayDate"></div>
+    </header>
+
+    <div class="view-wrap" id="viewWrap">
+
+      <!-- ---------- DASHBOARD ---------- -->
+      <section class="view is-active" data-view="dashboard">
+        <div class="hero" id="heroBanner">
+          <div class="hero-text">
+            <span class="eyebrow">Fleet status</span>
+            <h1 id="heroHeadline">All monitored equipment is reporting normally.</h1>
+            <p id="heroSub">Live overview of ECGs, ventilators, infusion pumps and patient monitors across the hospital.</p>
+          </div>
+          <svg class="hero-trace" id="heroTrace" viewBox="0 0 600 90" preserveAspectRatio="none">
+            <polyline id="heroTraceLine" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+              points="0,45 40,45 55,15 70,75 85,30 100,45 600,45"/>
+          </svg>
+        </div>
+
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>Fleet by equipment type</h2></div>
+            <div class="bars" id="typeBars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Attention needed</h2></div>
+            <ul class="alert-list" id="alertList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- EQUIPMENT ---------- -->
+      <section class="view" data-view="equipment">
+        <div class="view-head">
+          <h1>Equipment Registry</h1>
+          <button class="btn btn-primary" id="addEquipmentBtn">+ Add equipment</button>
+        </div>
+
+        <div class="toolbar">
+          <select id="filterType">
+            <option value="">All types</option>
+            <option>ECG Machine</option>
+            <option>Ventilator</option>
+            <option>Infusion Pump</option>
+            <option>Patient Monitor</option>
+            <option>Other</option>
+          </select>
+          <select id="filterStatus">
+            <option value="">All statuses</option>
+            <option>Working</option>
+            <option>Under Repair</option>
+            <option>Out of Service</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="equipmentTable">
+            <thead>
+              <tr>
+                <th></th>
+                <th>ID</th>
+                <th>Equipment</th>
+                <th>Department</th>
+                <th>Installed</th>
+                <th>Status</th>
+                <th>Next PM due</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="equipmentTbody"></tbody>
+          </table>
+          <p class="empty-state" id="equipmentEmpty" hidden>No equipment matches your filters yet.</p>
+        </div>
+      </section>
+
+      <!-- ---------- PM SCHEDULE ---------- -->
+      <section class="view" data-view="pm">
+        <div class="view-head">
+          <h1>Preventive Maintenance Schedule</h1>
+          <button class="btn btn-primary" id="logPmBtn">+ Log PM completed</button>
+        </div>
+
+        <div class="toolbar tabs" id="pmTabs">
+          <button class="tab is-active" data-pm-filter="all">All</button>
+          <button class="tab" data-pm-filter="overdue">Overdue</button>
+          <button class="tab" data-pm-filter="soon">Due in 7 days</button>
+          <button class="tab" data-pm-filter="upcoming">Upcoming</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="pmTable">
+            <thead>
+              <tr>
+                <th>Equipment</th>
+                <th>Department</th>
+                <th>Frequency</th>
+                <th>Last PM</th>
+                <th>Next PM due</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="pmTbody"></tbody>
+          </table>
+          <p class="empty-state" id="pmEmpty" hidden>Nothing to show for this filter.</p>
+        </div>
+
+        <div class="panel" style="margin-top:24px;">
+          <div class="panel-head"><h2>PM history</h2></div>
+          <div class="table-wrap">
+            <table class="data-table" id="pmHistoryTable">
+              <thead><tr><th>Date</th><th>Equipment</th><th>Technician</th><th>Notes</th></tr></thead>
+              <tbody id="pmHistoryTbody"></tbody>
+            </table>
+            <p class="empty-state" id="pmHistoryEmpty" hidden>No PM has been logged yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- COMPLAINTS & REPAIRS ---------- -->
+      <section class="view" data-view="complaints">
+        <div class="view-head">
+          <h1>Breakdown Complaints &amp; Repairs</h1>
+          <button class="btn btn-primary" id="addComplaintBtn">+ Log complaint</button>
+        </div>
+
+        <div class="toolbar tabs" id="complaintTabs">
+          <button class="tab is-active" data-c-filter="all">All</button>
+          <button class="tab" data-c-filter="Open">Open</button>
+          <button class="tab" data-c-filter="In Repair">In repair</button>
+          <button class="tab" data-c-filter="Resolved">Resolved</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="complaintsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Equipment</th>
+                <th>Reported</th>
+                <th>Issue</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="complaintsTbody"></tbody>
+          </table>
+          <p class="empty-state" id="complaintsEmpty" hidden>No complaints logged yet.</p>
+        </div>
+      </section>
+
+      <!-- ---------- REPORTS ---------- -->
+      <section class="view" data-view="reports">
+        <div class="view-head">
+          <h1>Service Reports</h1>
+        </div>
+
+        <div class="report-controls panel">
+          <div class="field">
+            <label for="reportEquipmentSelect">Equipment service report</label>
+            <select id="reportEquipmentSelect"></select>
+          </div>
+          <button class="btn btn-secondary" id="generateEquipmentReportBtn">Generate report</button>
+          <span class="divider-v"></span>
+          <button class="btn btn-secondary" id="generateFleetReportBtn">Generate fleet summary report</button>
+        </div>
+
+        <div class="report-output" id="reportOutput" hidden>
+          <div class="report-actions">
+            <button class="btn btn-ghost btn-sm" id="printReportBtn">Print / Save as PDF</button>
+          </div>
+          <div id="reportContent" class="report-doc"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ===== Modal: Add/Edit Equipment ===== -->
+<div class="modal-overlay" id="equipmentModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="equipmentModalTitle">Add equipment</h2>
+      <button class="icon-btn" data-close-modal="equipmentModal">&times;</button>
+    </div>
+    <form id="equipmentForm" class="modal-body">
+      <input type="hidden" id="eqId">
+      <div class="form-grid">
+        <div class="field">
+          <label for="eqName">Equipment name *</label>
+          <input type="text" id="eqName" required placeholder="e.g. ECG Machine &ndash; Cardiology 2">
+        </div>
+        <div class="field">
+          <label for="eqType">Type *</label>
+          <select id="eqType" required>
+            <option value="">Select type</option>
+            <option>ECG Machine</option>
+            <option>Ventilator</option>
+            <option>Infusion Pump</option>
+            <option>Patient Monitor</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eqModel">Model</label>
+          <input type="text" id="eqModel" placeholder="e.g. Philips PageWriter TC30">
+        </div>
+        <div class="field">
+          <label for="eqSerial">Serial number</label>
+          <input type="text" id="eqSerial" placeholder="e.g. SN-44213">
+        </div>
+        <div class="field">
+          <label for="eqDept">Department / Location *</label>
+          <input type="text" id="eqDept" required placeholder="e.g. ICU, 2nd Floor">
+        </div>
+        <div class="field">
+          <label for="eqStatus">Current status</label>
+          <select id="eqStatus">
+            <option>Working</option>
+            <option>Under Repair</option>
+            <option>Out of Service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eqInstallDate">Installation date *</label>
+          <input type="date" id="eqInstallDate" required>
+        </div>
+        <div class="field">
+          <label for="eqLastPM">Last PM date</label>
+          <input type="date" id="eqLastPM">
+        </div>
+        <div class="field">
+          <label for="eqFrequency">PM frequency (months)</label>
+          <input type="number" id="eqFrequency" min="1" max="36" value="3">
+        </div>
+      </div>
+      <div class="field">
+        <label for="eqFunction">Function &amp; working principle</label>
+        <textarea id="eqFunction" rows="3" placeholder="What this device does and how it works"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal="equipmentModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save equipment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Modal: Log PM ===== -->
+<div class="modal-overlay" id="pmModal">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h2>Log PM completed</h2>
+      <button class="icon-btn" data-close-modal="pmModal">&times;</button>
+    </div>
+    <form id="pmForm" class="modal-body">
+      <div class="field">
+        <label for="pmEquipmentSelect">Equipment *</label>
+        <select id="pmEquipmentSelect" required></select>
+      </div>
+      <div class="field">
+        <label for="pmDate">Date performed *</label>
+        <input type="date" id="pmDate" required>
+      </div>
+      <div class="field">
+        <label for="pmTech">Technician *</label>
+        <input type="text" id="pmTech" required placeholder="e.g. R. Sharma">
+      </div>
+      <div class="field">
+        <label for="pmNotes">Notes</label>
+        <textarea id="pmNotes" rows="3" placeholder="Checks performed, parts cleaned/replaced, calibration, etc."></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal="pmModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save PM record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Modal: Log Complaint ===== -->
+<div class="modal-overlay" id="complaintModal">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h2>Log breakdown complaint</h2>
+      <button class="icon-btn" data-close-modal="complaintModal">&times;</button>
+    </div>
+    <form id="complaintForm" class="modal-body">
+      <div class="field">
+        <label for="cmEquipmentSelect">Equipment *</label>
+        <select id="cmEquipmentSelect" required></select>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="cmDate">Date reported *</label>
+          <input type="date" id="cmDate" required>
+        </div>
+        <div class="field">
+          <label for="cmPriority">Priority</label>
+          <select id="cmPriority">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+            <option>Critical</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cmReportedBy">Reported by</label>
+        <input type="text" id="cmReportedBy" placeholder="e.g. Staff Nurse, ICU">
+      </div>
+      <div class="field">
+        <label for="cmIssue">Issue description *</label>
+        <textarea id="cmIssue" rows="3" required placeholder="Describe the fault or breakdown"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal="complaintModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Log complaint</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Modal: Repair / Resolve ===== -->
+<div class="modal-overlay" id="repairModal">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h2>Record repair</h2>
+      <button class="icon-btn" data-close-modal="repairModal">&times;</button>
+    </div>
+    <form id="repairForm" class="modal-body">
+      <input type="hidden" id="repairComplaintId">
+      <div class="form-grid">
+        <div class="field">
+          <label for="rpDate">Date repaired *</label>
+          <input type="date" id="rpDate" required>
+        </div>
+        <div class="field">
+          <label for="rpDowntime">Downtime (hours)</label>
+          <input type="number" id="rpDowntime" min="0" step="0.5">
+        </div>
+      </div>
+      <div class="field">
+        <label for="rpTech">Technician *</label>
+        <input type="text" id="rpTech" required>
+      </div>
+      <div class="field">
+        <label for="rpWork">Work performed *</label>
+        <textarea id="rpWork" rows="3" required></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="rpParts">Parts replaced</label>
+          <input type="text" id="rpParts" placeholder="e.g. ECG cable, fuse">
+        </div>
+        <div class="field">
+          <label for="rpCost">Cost (₹)</label>
+          <input type="number" id="rpCost" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="field">
+        <label for="rpResultStatus">Equipment status after repair</label>
+        <select id="rpResultStatus">
+          <option>Working</option>
+          <option>Under Repair</option>
+          <option>Out of Service</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal="repairModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save repair</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Modal: Equipment detail view ===== -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="detailTitle">Equipment detail</h2>
+      <button class="icon-btn" data-close-modal="detailModal">&times;</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
